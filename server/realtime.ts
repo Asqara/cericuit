@@ -136,7 +136,11 @@ export class Realtime {
     const authority = await this.pool.connect()
     try {
       // Keep one app instance authoritative for the PostgreSQL database.
-      const { rows } = await authority.query<{ locked: boolean }>('SELECT pg_try_advisory_lock(17241230, 1) AS locked')
+      // The lock lives in a transaction that stays open, so a transaction pooler such as
+      // PgBouncer keeps one server connection for it and frees the lock when this process ends.
+      await authority.query('BEGIN')
+      await authority.query('SET LOCAL idle_in_transaction_session_timeout = 0')
+      const { rows } = await authority.query<{ locked: boolean }>('SELECT pg_try_advisory_xact_lock(17241230, 1) AS locked')
       if (!rows[0]?.locked) throw new Error('Cericuit already has an active realtime process')
       this.authority = authority
       authority.on('error', error => {
@@ -150,7 +154,7 @@ export class Realtime {
       })
       // After a process restart, all previously online sockets are gone. Give their seats
       // a fresh 30-second grace period without changing turns or active cards.
-      const restored = await authority.query<{ id: string; data: Game }>(`
+      const restored = await this.pool.query<{ id: string; data: Game }>(`
         UPDATE sessions AS s SET data = jsonb_set(
           jsonb_set(s.data, '{players}', (
             SELECT jsonb_agg(CASE WHEN p.value->'disconnectAt' = 'null'::jsonb
@@ -163,7 +167,7 @@ export class Realtime {
         RETURNING id, data`, [Date.now() + RECONNECT_GRACE])
       for (const { id, data } of restored.rows) this.scheduleExpiry(id, data)
       // The previous process may have crashed while every seat was already offline.
-      const offline = await authority.query<{ id: string; data: Game }>(`
+      const offline = await this.pool.query<{ id: string; data: Game }>(`
         SELECT id, data FROM sessions WHERE status <> 'closed' AND jsonb_array_length(data->'players') > 0`)
       for (const { id, data } of offline.rows) this.scheduleExpiry(id, data)
       this.server.on('upgrade', this.upgrade)

@@ -26,7 +26,7 @@ async function main() {
     max: 20,
     connectionTimeoutMillis: 5_000,
     idleTimeoutMillis: 30_000,
-    statement_timeout: 10_000,
+    keepAlive: true,
     application_name: 'cericuit',
   });
   pool.on('error', (error) => logError('postgres_pool', error));

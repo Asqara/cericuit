@@ -1,0 +1,66 @@
+name: cericuit
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: cericuit
+      POSTGRES_USER: cericuit
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cericuit -d cericuit"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    shm_size: 128mb
+
+  app:
+    image: ${CERICUIT_IMAGE:-cericuit:local}
+    build: .
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 12s
+    environment:
+      DATABASE_URL: postgresql://cericuit:${DB_PASSWORD:?Set DB_PASSWORD in .env}@postgres:5432/cericuit
+      APP_ORIGIN: https://${CERICUIT_DOMAIN:?Set CERICUIT_DOMAIN in .env}
+      SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET in .env}
+      TRUST_PROXY_HOPS: "1"
+      SMTP_HOST: ${SMTP_HOST:?Set SMTP_HOST in .env}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_REQUIRE_TLS: "true"
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:?Set MAIL_FROM in .env}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      CERICUIT_DOMAIN: ${CERICUIT_DOMAIN:?Set CERICUIT_DOMAIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      app:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
+  caddy-data:
+  caddy-config:

@@ -1,0 +1,21 @@
+<!doctype html><html lang=id><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Cericuit • Cerita Sore</title>
+<link rel="stylesheet" href="/assets/demo.css">
+<svg class="svg-defs" aria-hidden="true"><symbol id="chick" viewBox="0 0 200 163">
+<g stroke="#49183c" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round">
+<path fill="#ffb660" d="M65 135q-29 20 9 19l13-14m29 0 9 14q38 1 9-19"/>
+<path fill="#ffea79" d="M85 32Q59 8 96 20Q99 -6 114 19Q148 7 122 32Q167 41 170 86Q200 83 180 109Q179 147 132 142Q100 156 69 142Q21 147 20 109Q0 83 30 86Q35 41 85 32Z"/>
+<path fill="#ffea79" d="M46 99q30-15 31 10-5 14-29 8m106-18q-30-15-31 10 5 14 29 8"/>
+<path fill="#ff86b2" d="M100 129Q61 105 85 96Q95 94 100 102Q110 88 121 101Q127 111 100 129Z"/>
+<path fill="#ffab55" d="M89 72Q100 62 111 72Q100 94 89 72Z"/>
+<path fill="none" d="M59 69q7-17 15 0m52 0q8-17 15 0"/>
+<g fill="#ffa9ad" stroke="none"><ellipse cx="58" cy="81" rx="11" ry="7"/><ellipse cx="142" cy="81" rx="11" ry="7"/></g></g></symbol></svg>
+<main><header><strong>Cericuit<svg viewBox="0 0 200 163"><use href="#chick"/></svg></strong><button id=music aria-label="Musik latar" aria-pressed=false>♫</button><button id=sound aria-label="Efek suara" aria-pressed=true>🔊</button></header>
+<nav><span><i></i>Cerita Sore</span><button id=people>4 / 15 pemain ›</button></nav>
+<div aria-live=polite><h1 id=turn>Giliran Naya!</h1><small id=next>Berikutnya • Bima</small></div>
+<section><div class=star>✦</div><div class=star>✦</div><div class=pile></div><div class=pile></div>
+<div id=card role=button tabindex=0 aria-disabled=false aria-label="Ketuk untuk menarik kartu"><div class="face back"><b>✦　♡　✦</b><svg viewBox="0 0 200 163"><use href="#chick"/></svg><b>Cericuit</b></div>
+<div class="face front"><span>Yuk, cerita!</span><b id=q></b><svg viewBox="0 0 200 163"><use href="#chick"/></svg></div></div></section>
+<div class=row id=react></div><div id=votes hidden></div><button id=go aria-live=polite>✦　Tarik kartu　✦</button>
+<footer><button id=slow aria-pressed=false>Gerak lambat</button><a href="/">Beranda</a><button id=closeRoom>Tutup ruang</button></footer></main>
+<dialog id=panel><h2 id=title></h2><p id=info></p><button id="dismiss">Kembali</button><button id=confirmBtn>Tutup ruang</button></dialog>
+<script src="/assets/demo.js" defer></script></html>

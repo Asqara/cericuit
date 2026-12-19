@@ -1,0 +1,28 @@
+@font-face{font-family:N;src:url(/assets/nunito.ttf) format("truetype");font-display:swap;font-weight:200 1000}
+*{box-sizing:border-box}body{margin:0;color:#49183c;background:#fff8e9 radial-gradient(#f4ddce 1.3px,transparent 1.5px) 0 0/17px 17px;font:16px N,sans-serif;text-align:center;--p:#49183c;--l:#dfc6ff;--b:#ffacd2}
+button{font:inherit;color:inherit;cursor:pointer;border:2px solid var(--p);border-radius:17px;background:white;box-shadow:0 3px var(--p);padding:0 12px;min-height:44px;touch-action:manipulation}button:active{transform:translateY(2px);box-shadow:none}button[aria-pressed=true]{background:var(--l)}
+main{max-width:510px;margin:auto;min-height:100svh;display:flex;flex-direction:column;padding:15px 18px 12px;gap:12px}header,nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}header strong{display:flex;align-items:center;font-size:29px;letter-spacing:-1.8px;-webkit-text-stroke:1px;margin-right:auto}header svg{width:43px}header button{font-size:21px;width:46px;padding:0}nav{margin-top:6px;font-size:15px}nav button,footer button{border:none;background:none;box-shadow:none;padding:0}nav button{text-decoration:underline}nav span{display:flex;align-items:center;gap:7px}i{display:inline-block;width:10px;height:10px;background:#80d6a2;border:1.8px solid;border-radius:50%}
+h1{font-size:clamp(25px,4svh,34px);margin:0;letter-spacing:-1px;-webkit-text-stroke:.65px}small{font-size:14px;color:#805574}
+section{flex:1;min-height:310px;position:relative;display:grid;place-items:center;perspective:1050px}
+#card,.pile{position:absolute;width:clamp(203px,31svh,270px);aspect-ratio:0.755;transform-style:preserve-3d}
+.pile,.face{border:2.8px solid;border-radius:26px;background:var(--l);box-shadow:0 5px var(--p)}
+.pile{transform:translate(-10px,4px) rotate(-8deg);background:#ffb9d9}.pile+div.pile{transform:translate(10px,4px) rotate(7deg);background:#ffe486}
+.face{position:absolute;inset:0;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:15px;background:radial-gradient(#f6ebff 1.6px,transparent 2px) 0 0/19px 19px,var(--l)}
+.face:before{content:'';position:absolute;inset:8px;border:2px solid white;border-radius:18px;pointer-events:none}
+.back svg{width:86%}.back b{font-size:26px;letter-spacing:-1px;-webkit-text-stroke:.7px}
+.front{transform:rotateY(180deg);background:#fffef9}.front:before{border:2px dashed #f6abc9}.front svg{width:27%}.front b{font-size:clamp(19px,2.8svh,25px);line-height:1.22;letter-spacing:-.45px}.front span{font-size:14px;background:#ffe3ef;padding:4px 11px;border-radius:16px}
+#card.open{transform:rotateY(180deg)}
+.star{position:absolute;font-size:37px;color:#ffdb51;-webkit-text-stroke:1.7px var(--p);left:1%;top:6%;transform:rotate(-10deg)}.star+.star{left:auto;right:1%;top:65%;color:#ff94be}
+#go{background:var(--b);font-size:21px;min-height:58px;box-shadow:0 5px var(--p);-webkit-text-stroke:.35px}#go:disabled{cursor:wait}
+.row{margin:6px auto 1px;width:100%;max-width:348px;justify-content:space-around}.row button{border-radius:50%;font-size:23px;width:48px;height:48px;padding:0;background:#fffdf9}footer{font-size:14px;color:#754565}footer button{text-decoration:underline}.pop{position:fixed;pointer-events:none;font-size:35px;z-index:5}
+dialog{width:min(90%,380px);border:2px solid;border-radius:24px;color:inherit;background:#fffbef;box-shadow:0 5px}dialog::backdrop{background:#39143166}dialog p{line-height:1.6}dialog button{margin:5px}
+@media(max-height:740px){main{gap:6px;padding:9px 16px}section{min-height:266px}#card,.pile{width:183px}.row button{height:44px;width:44px}#go{min-height:49px}nav{margin:0}.front b{font-size:18px}}
+#card[aria-disabled=false]{cursor:pointer;touch-action:manipulation}
+#card:focus-visible{outline:4px solid #88529d;outline-offset:6px}
+#go:disabled{background:#efdfeb;color:#694961;cursor:default;font-size:17px}
+#votes{font-size:14px}#votes button{margin:6px 3px 0;background:#fff;padding:0 10px}
+#votes button:disabled{background:#b8efd2;opacity:1}
+main:has(#votes:not([hidden])){gap:6px}
+@media(max-height:790px){main:has(#votes:not([hidden])) section{min-height:246px}main:has(#votes:not([hidden])) #card{width:174px}main:has(#votes:not([hidden])) .pile{width:174px}}
+
+.svg-defs{position:absolute;width:0;height:0}button:focus-visible{outline:3px solid #88529d;outline-offset:3px}

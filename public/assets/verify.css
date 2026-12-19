@@ -1,0 +1,48 @@
+@font-face {
+  font-family: Nunito;
+  src: url('/assets/nunito.ttf') format('truetype');
+  font-display: swap;
+}
+:root {
+  color: #49183c;
+  background: #fff8e9 radial-gradient(#f4ddce 1.3px, transparent 1.5px) 0 0 / 17px 17px;
+  font-family: Nunito, system-ui, sans-serif;
+}
+body {
+  box-sizing: border-box;
+  margin: 0;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+main {
+  box-sizing: border-box;
+  text-align: center;
+  width: min(100%, 420px);
+  padding: 24px;
+  background: #fffef9;
+  border: 2px solid currentColor;
+  border-radius: 24px;
+  box-shadow: 0 5px currentColor;
+}
+img { display: block; margin: 0 auto 8px; }
+h1 { font-size: clamp(25px, 7vw, 34px); line-height: 1.2; margin: 0; }
+p { line-height: 1.5; margin: 12px 0 20px; }
+button {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 2px solid currentColor;
+  border-radius: 18px;
+  color: inherit;
+  background: #ffacd2;
+  box-shadow: 0 4px currentColor;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:active { transform: translateY(2px); box-shadow: 0 2px currentColor; }
+button:focus-visible { outline: 3px solid #88529d; outline-offset: 4px; }

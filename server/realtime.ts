@@ -64,6 +64,7 @@ const packetId = /^[\w:-]{1,64}$/
 const codePattern = /^[A-Z0-9]{6,32}$/
 const inviteAlphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'
 const heartbeatMs = 10_000
+const authorityPingMs = 30_000
 const commandRetention = 2_048
 const actions: ReadonlySet<Action> = new Set(['start', 'draw', 'story', 'vote', 'next', 'kick', 'leave', 'rotate', 'close', 'react'])
 
@@ -127,6 +128,7 @@ export class Realtime {
   private readonly reactionLimits = new Map<string, RecentReactions>()
   private readonly roomState = new Map<string, RoomState>()
   private heartbeat?: ReturnType<typeof setInterval>
+  private authorityPing?: ReturnType<typeof setInterval>
   private authority?: PoolClient
   private stopping = false
 
@@ -143,7 +145,8 @@ export class Realtime {
       const { rows } = await authority.query<{ locked: boolean }>('SELECT pg_try_advisory_xact_lock(17241230, 1) AS locked')
       if (!rows[0]?.locked) throw new Error('Cericuit already has an active realtime process')
       this.authority = authority
-      authority.on('error', error => {
+      const lost = (error: unknown) => {
+        if (this.stopping) return
         report(error, 'authority-lost')
         this.stopping = true
         this.server.close()
@@ -151,7 +154,16 @@ export class Realtime {
         process.exitCode = 1
         // Exit so the supervisor can acquire authority again with a new connection.
         setTimeout(() => process.exit(1), 1000).unref()
-      })
+      }
+      authority.on('error', lost)
+      // Networks drop silent connections. A failed ping also ends the transaction that holds the lock.
+      let pinging = false
+      this.authorityPing = setInterval(() => {
+        if (pinging) return
+        pinging = true
+        authority.query('SELECT 1').then(() => { pinging = false }, lost)
+      }, authorityPingMs)
+      this.authorityPing.unref()
       // After a process restart, all previously online sockets are gone. Give their seats
       // a fresh 30-second grace period without changing turns or active cards.
       const restored = await this.pool.query<{ id: string; data: Game }>(`
@@ -174,6 +186,7 @@ export class Realtime {
       this.heartbeat = setInterval(() => this.pulse(), heartbeatMs)
       this.heartbeat.unref()
     } catch (error) {
+      clearInterval(this.authorityPing)
       this.authority = undefined
       authority.release(true)
       throw error
@@ -184,6 +197,7 @@ export class Realtime {
     this.stopping = true
     this.server.off('upgrade', this.upgrade)
     clearInterval(this.heartbeat)
+    clearInterval(this.authorityPing)
     for (const timer of this.timers.values()) clearTimeout(timer)
     this.timers.clear()
     for (const socket of this.wss.clients) socket.terminate()

@@ -152,7 +152,8 @@ test('shaped network and independent rooms', {timeout: 75_000}, async () => {
     await moved.connect();
     assert.equal(moved.me, previousSeat);
     assert.equal(moved.state.card?.id, card.id);
-    await host.wait(() => host.state.players.some(player => player.id === moved.me && player.connected));
+    // The seat still looks connected in the host's old state, so wait for the route switch itself.
+    await host.wait(() => host.state.seq >= moved.state.seq && host.state.players.some(player => player.id === moved.me && player.connected));
     await host.ack('next');
     console.log(JSON.stringify({
       profile: packetShape ? 'Linux netem TCP' : '300 ms nominal plus jitter and modeled 3% retransmission stalls',
